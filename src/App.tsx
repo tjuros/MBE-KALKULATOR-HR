@@ -530,7 +530,6 @@ export default function App() {
           <div style={{ fontWeight: 900, marginBottom: 10 }}>Cijena za kupca</div>
           <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(240px, 1fr) auto", gap: 12, alignItems: "end" }}>
             <div>
-            <div>
               <label style={{ display: "block", marginBottom: 6, fontWeight: 800 }}>Moja marža (%)</label>
               <input
                 inputMode="decimal"
@@ -540,7 +539,6 @@ export default function App() {
                 placeholder="0"
                 style={inputStyle()}
               />
-            </div>
             </div>
             <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontWeight: 800, cursor: "pointer" }}>
               <input
