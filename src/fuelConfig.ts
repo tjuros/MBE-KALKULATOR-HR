@@ -38,9 +38,9 @@ export const FUEL_CONFIG = {
     note: "Current contracted/working MBE factor",
   },
   ups: {
-    standardRate: 0.34,
-    expressRate: 0.5325,
-    effectiveFrom: "05.10.2026.",
+    standardRate: 0.345,
+    expressRate: 0.5075,
+    effectiveFrom: "23.11.2026.",
     note: "UPS Croatia weekly fuel surcharge",
   },
   boxNow: {
