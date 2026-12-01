@@ -386,6 +386,7 @@ const PLACE_OPTIONS = PLACE_OPTIONS_BY_POSTAL as Record<string, readonly string[
 
 const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const totalWeight = (items: NumericPackageItem[]) => items.reduce((sum, item) => sum + item.weight, 0);
+const totalVolume = (items: NumericPackageItem[]) => items.reduce((sum, item) => sum + item.length * item.width * item.height, 0);
 const tierPrice = (table: readonly Tier[], value: number) => table.find((tier) => value <= tier.max)?.price ?? null;
 
 const normalizePlace = (value: string) => value
