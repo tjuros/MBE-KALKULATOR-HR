@@ -8,7 +8,6 @@ assert.equal(FUEL_CONFIG.gls.domesticPerPackage, 0.44);
 assert.equal(FUEL_CONFIG.gls.exportRate, 0.132);
 assert.equal(DPD_ROAD_FUEL_PER_PACKAGE, 0.50);
 assert.equal(FUEL_CONFIG.schenker.rate, 0.09);
-assert.equal(FUEL_CONFIG.intime.rate, 0.15);
 assert.equal(FUEL_CONFIG.lagermax.rate, 0.066);
 assert.equal(FUEL_CONFIG.ups.standardRate, 0.345);
 assert.equal(FUEL_CONFIG.ups.expressRate, 0.5075);
@@ -16,16 +15,6 @@ assert.equal(FUEL_CONFIG.boxNow.rate, 0);
 assert.equal(FUEL_CONFIG.hp.rate, 0);
 
 const noExtras = { documentReturn: false, addresseeOnly: false, specialHandling: false };
-const noInTimeOptions = {
-  smsNotification: false,
-  pickupAttempt: false,
-  nonStandard: false,
-  otherProvider: false,
-  dataCorrection: false,
-  proofOfDelivery: false,
-  returnToSender: false,
-  declaredValue: 0,
-};
 const box = (weight: number, length: number, width: number, height: number): NumericPackageItem => ({ weight, length, width, height });
 const shipment = (overrides: Partial<PricingInput>): PricingInput => ({
   originPostalCode: "48260",
@@ -40,7 +29,6 @@ const shipment = (overrides: Partial<PricingInput>): PricingInput => ({
   codPaymentMethod: "cash",
   goodsValue: 0,
   additionalServices: noExtras,
-  inTimeOptions: noInTimeOptions,
   ...overrides,
 });
 
@@ -99,7 +87,6 @@ assert.match(find(virovitica, "overseas-multi").details.join(" "), /gorivo 8%/);
 price(virovitica, "dpd-standard", 6.78);
 price(virovitica, "gls-express", 10.62);
 price(virovitica, "lagermax", 30.91);
-price(virovitica, "intime", 43.01);
 assert.equal(find(virovitica, "box-now").possible, false);
 assert.match(find(virovitica, "lagermax").details[0], /Z1 → Z2.*skuplja Z2/);
 
@@ -124,7 +111,6 @@ const korcula = calculatePrices(shipment({
 price(korcula, "hp-paket24", 5.45);
 price(korcula, "dpd-standard", 13.78);
 price(korcula, "gls-express", 10.62);
-price(korcula, "intime", 51.98);
 price(korcula, "lagermax", 62.64);
 assert.equal(find(korcula, "overseas-multi").possible, false, "Overseas Cargo is not available for 20260");
 
@@ -150,7 +136,6 @@ price(osijekCod, "gls-express", 4.67);
 price(osijekCod, "gls-locker", 3.74);
 assert.match(find(osijekCod, "gls-locker").details.join(" "), /kartično plaćanje COD 1% = 0\.40 €/);
 assert.match(find(osijekCod, "gls-express").warning ?? "", /1% iznosa pouzeća/);
-price(osijekCod, "intime", 5.49);
 assert.equal(osijekCod.overallWinner?.id, "box-now", "BOX NOW remains the absolute cheapest transport option");
 assert.equal(osijekCod.recommendedWinner?.id, "hp-paket24", "Recommendation must stay within MBE Economy");
 
@@ -176,7 +161,6 @@ assert.match(find(zagrebBulk, "hp-paket24").details.join(" "), /do 31\.10\.2026/
 price(zagrebBulk, "hp-paket24", 41.8);
 price(zagrebBulk, "overseas-multi", 44.22);
 price(zagrebBulk, "dpd-standard", 61.02);
-price(zagrebBulk, "intime", 63.02);
 price(zagrebBulk, "gls-express", 88.5);
 price(zagrebBulk, "lagermax", 89.54);
 
@@ -264,7 +248,6 @@ const unresolvedOsijek = calculatePrices(shipment({
   destinationPlace: "",
   packages: [box(1, 10, 10, 10)],
 }));
-assert.equal(find(unresolvedOsijek, "intime").status, "manual", "Ambiguous InTime zone must not be guessed");
 
 const ugljan = calculatePrices(shipment({ postalCode: "23273" }));
 price(ugljan, "dpd-standard", 6.39);
@@ -290,71 +273,6 @@ const documentReturn = calculatePrices(shipment({
   additionalServices: { ...noExtras, documentReturn: true },
 }));
 price(documentReturn, "gls-express", 6.64);
-
-const longInTimeShipment = calculatePrices(shipment({
-  postalCode: "10000",
-  packages: [box(10, 310, 10, 10)],
-}));
-price(longInTimeShipment, "intime", 6.41);
-assert.doesNotMatch(find(longInTimeShipment, "intime").details.join(" "), /nestandardna pošiljka/);
-
-const inTimeNonStandard = calculatePrices(shipment({
-  postalCode: "10000",
-  inTimeOptions: { ...noInTimeOptions, nonStandard: true },
-}));
-price(inTimeNonStandard, "intime", 8.39);
-assert.match(find(inTimeNonStandard, "intime").details.join(" "), /volumetrija nije primjenjiva.*\+100%/);
-
-const inTimeSeasonal = calculatePrices(shipment({
-  pricingDate: "2026-11-15",
-  postalCode: "10000",
-}));
-price(inTimeSeasonal, "intime", 5.07);
-assert.match(find(inTimeSeasonal, "intime").details.join(" "), /sezonski dodatak 15%/);
-
-const inTimeCardCod = calculatePrices(shipment({
-  postalCode: "10000",
-  cod: true,
-  codAmount: 40,
-  codPaymentMethod: "card",
-}));
-price(inTimeCardCod, "intime", 6.69);
-assert.match(find(inTimeCardCod, "intime").details.join(" "), /COD kartica 2,20%.*2\.20 €/);
-
-const inTimeDeclaredValue = calculatePrices(shipment({
-  postalCode: "10000",
-  inTimeOptions: { ...noInTimeOptions, declaredValue: 500 },
-}));
-price(inTimeDeclaredValue, "intime", 7.49);
-assert.match(find(inTimeDeclaredValue, "intime").details.join(" "), /iskazana vrijednost 500\.00 € × 0,60% = 3\.00 €/);
-
-const inTimeExtras = calculatePrices(shipment({
-  postalCode: "10000",
-  additionalServices: { ...noExtras, documentReturn: true, addresseeOnly: true },
-  inTimeOptions: {
-    ...noInTimeOptions,
-    smsNotification: true,
-    pickupAttempt: true,
-    otherProvider: true,
-    dataCorrection: true,
-    proofOfDelivery: true,
-  },
-}));
-price(inTimeExtras, "intime", 37.16);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /SMS status \+0\.12 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /pokušaj preuzimanja \+5\.00 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /drugog pružatelja \+8\.00 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /ispravak podataka \+2\.00 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /potvrda o isporuci \+5\.00 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /povrat ovjerenog dokumenta \+10\.00 €/);
-assert.match(find(inTimeExtras, "intime").details.join(" "), /osobno uručenje \+2\.55 €/);
-
-const inTimeReturnToSender = calculatePrices(shipment({
-  postalCode: "10000",
-  inTimeOptions: { ...noInTimeOptions, returnToSender: true },
-}));
-assert.equal(find(inTimeReturnToSender, "intime").status, "manual");
-assert.match(find(inTimeReturnToSender, "intime").details.join(" "), /Povrat pošiljatelju.*prema cjeniku/);
 
 const austria = calculatePrices(shipment({
   destinationCountry: "Austria",
