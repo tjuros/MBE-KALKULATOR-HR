@@ -27,11 +27,6 @@ export const FUEL_CONFIG = {
     rate: 0.09,
     note: "Contract matrix based on monthly Petrol/Crodux Eurodiesel average",
   },
-  intime: {
-    rate: 0.15,
-    effectiveFrom: "01.03.2026.",
-    note: "MBE contracted InTime price list",
-  },
   lagermax: {
     rate: 0.066,
     reviewedOn: "06.10.2026.",

@@ -4,11 +4,9 @@ import {
   destinationIsIsland,
   exportCodCarriers,
   getPlaceOptions,
-  resolveInTimeZone,
   shipmentMetrics,
   type AdditionalServices,
   type CodPaymentMethod,
-  type InTimeOptions,
   type RecipientType,
   type CarrierStatus,
   type NumericPackageItem,
@@ -31,17 +29,6 @@ const DEFAULT_ADDITIONAL_SERVICES: AdditionalServices = {
   documentReturn: false,
   addresseeOnly: false,
   specialHandling: false,
-};
-
-const DEFAULT_INTIME_OPTIONS: InTimeOptions = {
-  smsNotification: false,
-  pickupAttempt: false,
-  nonStandard: false,
-  otherProvider: false,
-  dataCorrection: false,
-  proofOfDelivery: false,
-  returnToSender: false,
-  declaredValue: 0,
 };
 
 const parseNum = (value: string) => {
@@ -159,7 +146,6 @@ const carrierColors: Record<string, { bg: string; color: string; border?: string
   DPD: { bg: "#dc0032", color: "#fff" },
   HP: { bg: "#ffd500", color: "#111827", border: "#111827" },
   Overseas: { bg: "#ef7d00", color: "#fff" },
-  InTime: { bg: "#78be20", color: "#111827", border: "#111827" },
   Lagermax: { bg: "#08377c", color: "#fff" },
   "BOX NOW": { bg: "#44d62c", color: "#efefe6" },
   UPS: { bg: "#351c15", color: "#ffb500", border: "#ffb500" },
@@ -318,7 +304,6 @@ export default function App() {
   const [codAmount, setCodAmount] = useState("");
   const [codPaymentMethod, setCodPaymentMethod] = useState<CodPaymentMethod>("cash");
   const [additionalServices, setAdditionalServices] = useState<AdditionalServices>({ ...DEFAULT_ADDITIONAL_SERVICES });
-  const [inTimeOptions, setInTimeOptions] = useState<InTimeOptions>({ ...DEFAULT_INTIME_OPTIONS });
   const [packages, setPackages] = useState<PackageItem[]>([{ ...DEFAULT_FIRST_PACKAGE }]);
   const [customerMargin, setCustomerMargin] = useState("0");
   const [customerPriceIncludesVat, setCustomerPriceIncludesVat] = useState(false);
@@ -435,11 +420,9 @@ export default function App() {
     codPaymentMethod,
     goodsValue: parseNum(goodsValue) ?? 0,
     additionalServices,
-    inTimeOptions,
-  }) : null, [isReady, originPostalCode, destinationCountry, postalCode, destinationPlace, recipientType, numericPackages, cod, codAmount, codPaymentMethod, goodsValue, additionalServices, inTimeOptions, upsAreaDataLoaded, upsAreaDataError]);
+  }) : null, [isReady, originPostalCode, destinationCountry, postalCode, destinationPlace, recipientType, numericPackages, cod, codAmount, codPaymentMethod, goodsValue, additionalServices, upsAreaDataLoaded, upsAreaDataError]);
 
   const metrics = useMemo(() => shipmentMetrics(numericPackages), [numericPackages]);
-  const inTimeZone = useMemo(() => resolveInTimeZone(postalCode, destinationPlace), [postalCode, destinationPlace]);
   const economyRecommendation = results?.recommendedWinner ?? null;
   const recommendation = economyRecommendation ?? results?.expressWinner ?? null;
   const expressFallback = Boolean(recommendation && !economyRecommendation && recommendation.serviceType === "MBE Express");
@@ -464,7 +447,6 @@ export default function App() {
     setCodAmount("");
     setCodPaymentMethod("cash");
     setAdditionalServices({ ...DEFAULT_ADDITIONAL_SERVICES });
-    setInTimeOptions({ ...DEFAULT_INTIME_OPTIONS });
     setPackages([{ ...DEFAULT_FIRST_PACKAGE }]);
   };
   const commonInputProps = { onFocus: (event: FocusEvent<HTMLInputElement>) => event.target.select() };
@@ -496,7 +478,6 @@ export default function App() {
         codPaymentMethod: "cash",
         goodsValue: parseNum(goodsValue) ?? 0,
         additionalServices: DEFAULT_ADDITIONAL_SERVICES,
-        inTimeOptions: DEFAULT_INTIME_OPTIONS,
       });
       rows.push({ weight, prices });
     }
@@ -689,7 +670,7 @@ export default function App() {
                     {placeOptions.map((place) => <option key={place} value={place} />)}
                   </datalist>
                   <div style={{ fontSize: 12, color: "#92400e", marginTop: 5, lineHeight: 1.4 }}>
-                    Ovaj poštanski broj pokriva više InTime zona ili različitu Overseas Cargo dostupnost. Bez točnog mjesta te će opcije ostati na ručnoj provjeri.
+                    Za ovaj poštanski broj dostupnost usluge Overseas Cargo ovisi o točnom mjestu. Ako mjesto nije uneseno, cijena će zahtijevati ručnu provjeru.
                   </div>
                 </div>
               ) : null}
@@ -772,48 +753,6 @@ export default function App() {
                       Osjetljiv sadržaj / posebno rukovanje
                     </label>
 
-                    <div style={{ marginTop: 4, paddingTop: 10, borderTop: "1px solid #e2e8f0", fontWeight: 900 }}>InTime ugovorne stavke</div>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.smsNotification} onChange={(event) => setInTimeOptions((current) => ({ ...current, smsNotification: event.target.checked }))} />
-                      SMS obavijest o statusu (+0,12 €)
-                    </label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.pickupAttempt} onChange={(event) => setInTimeOptions((current) => ({ ...current, pickupAttempt: event.target.checked }))} />
-                      Pokušaj preuzimanja (+5,00 €)
-                    </label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.dataCorrection} onChange={(event) => setInTimeOptions((current) => ({ ...current, dataCorrection: event.target.checked }))} />
-                      Naknadni ispravak podataka (+2,00 €)
-                    </label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.proofOfDelivery} onChange={(event) => setInTimeOptions((current) => ({ ...current, proofOfDelivery: event.target.checked }))} />
-                      Potvrda o isporuci (+5,00 €)
-                    </label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.otherProvider} onChange={(event) => setInTimeOptions((current) => ({ ...current, otherProvider: event.target.checked }))} />
-                      Isporuka putem drugog pružatelja (+8,00 €)
-                    </label>
-                    <label style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.nonStandard} onChange={(event) => setInTimeOptions((current) => ({ ...current, nonStandard: event.target.checked }))} style={{ marginTop: 3 }} />
-                      <span>Nestandardna pošiljka - volumetrijski obračun nije primjenjiv (+100% osnovne cijene)</span>
-                    </label>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <input type="checkbox" checked={inTimeOptions.returnToSender} onChange={(event) => setInTimeOptions((current) => ({ ...current, returnToSender: event.target.checked }))} />
-                      Povrat pošiljatelju (prema cjeniku - ručna potvrda)
-                    </label>
-                    <div>
-                      <label style={{ display: "block", marginBottom: 6, fontWeight: 800 }}>InTime iskazana vrijednost (€)</label>
-                      <input
-                        {...commonInputProps}
-                        type="text"
-                        inputMode="decimal"
-                        value={inTimeOptions.declaredValue ? String(inTimeOptions.declaredValue).replace(".", ",") : ""}
-                        onChange={(event) => setInTimeOptions((current) => ({ ...current, declaredValue: parseNum(event.target.value) ?? 0 }))}
-                        placeholder="0,00"
-                        style={inputStyle()}
-                      />
-                      <div style={{ fontSize: 12, color: "#64748b", marginTop: 5 }}>0,60% kada je iskazana vrijednost veća od 130 €, ugovoreno do najviše 2.000 €.</div>
-                    </div>
                   </div>
                 </details>
               ) : null}
@@ -963,8 +902,6 @@ export default function App() {
               {!isDomestic ? <div>Vrijednost robe: <strong>{(parseNum(goodsValue) ?? 0) > 0 ? money(parseNum(goodsValue)) : "nije unesena"}</strong></div> : null}
               <div>Broj paketa: <strong>{packages.length}</strong></div>
               <div>Stvarna masa: <strong>{metrics.actualWeight.toFixed(2)} kg</strong></div>
-              {isDomestic ? <div>InTime volumenska masa: <strong>{metrics.inTimeVolumetricWeight.toFixed(2)} kg</strong></div> : null}
-              {isDomestic ? <div>InTime zona: <strong>{inTimeZone ? `Z${inTimeZone}` : postalCode ? "odaberi mjesto / provjeri" : "—"}</strong></div> : null}
               {isDomestic ? <div>Otok: <strong>{postalCode ? (destinationIsIsland(postalCode) ? "Da" : "Ne") : "—"}</strong></div> : null}
               {results?.expressWinner ? <div>Brža opcija: <strong>{results.expressWinner.name} ({money(results.expressWinner.price)})</strong></div> : null}
               {isDomestic && results?.lockerWinner ? <div>Paketomat, dodatno: <strong>{results.lockerWinner.name} ({money(results.lockerWinner.price)})</strong></div> : null}

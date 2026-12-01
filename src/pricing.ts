@@ -1,6 +1,4 @@
 import {
-  INTIME_ZONE_BY_PLACE,
-  INTIME_ZONE_BY_POSTAL,
   OVERSEAS_CARGO_BY_PLACE,
   OVERSEAS_CARGO_BY_POSTAL,
   PLACE_OPTIONS_BY_POSTAL,
@@ -54,17 +52,6 @@ export type AdditionalServices = {
 export type CodPaymentMethod = "cash" | "card";
 export type RecipientType = "private" | "business";
 
-export type InTimeOptions = {
-  smsNotification: boolean;
-  pickupAttempt: boolean;
-  nonStandard: boolean;
-  otherProvider: boolean;
-  dataCorrection: boolean;
-  proofOfDelivery: boolean;
-  returnToSender: boolean;
-  declaredValue: number;
-};
-
 export type PricingInput = {
   originPostalCode: string;
   pricingDate: string;
@@ -78,7 +65,6 @@ export type PricingInput = {
   codPaymentMethod: CodPaymentMethod;
   goodsValue: number;
   additionalServices: AdditionalServices;
-  inTimeOptions: InTimeOptions;
 };
 
 export type PriceResult = {
@@ -286,58 +272,6 @@ const OVERSEAS_MULTI: Tier[] = [
   { max: 90, price: 13.21 }, { max: 100, price: 14.56 },
 ];
 
-const INTIME: Record<Zone, Tier[]> = {
-  1: [
-    { max: 2, price: 3.9 }, { max: 5, price: 4.47 }, { max: 10, price: 5.57 }, { max: 15, price: 6.69 },
-    { max: 20, price: 7.79 }, { max: 25, price: 10.03 }, { max: 30, price: 11.29 }, { max: 35, price: 13.8 },
-    { max: 40, price: 16.29 }, { max: 45, price: 21.9 }, { max: 50, price: 24.6 }, { max: 60, price: 27.3 },
-    { max: 70, price: 30.2 }, { max: 80, price: 33.2 }, { max: 90, price: 36.17 }, { max: 100, price: 39.12 },
-    { max: 150, price: 44.07 }, { max: 200, price: 49.9 }, { max: 250, price: 54.8 }, { max: 300, price: 59.7 },
-    { max: 350, price: 64.6 }, { max: 400, price: 74.5 }, { max: 450, price: 84.3 }, { max: 500, price: 94.2 },
-    { max: 600, price: 109.8 }, { max: 700, price: 124.5 }, { max: 800, price: 139.1 }, { max: 900, price: 154.8 },
-    { max: 1000, price: 169.3 }, { max: 1500, price: 239.6 }, { max: 2000, price: 309.9 },
-    { max: 2500, price: 379.1 }, { max: 3000, price: 449.4 },
-  ],
-  2: [
-    { max: 2, price: 4.47 }, { max: 5, price: 5.57 }, { max: 10, price: 6.69 }, { max: 15, price: 7.79 },
-    { max: 20, price: 10.03 }, { max: 25, price: 13.8 }, { max: 30, price: 15.06 }, { max: 35, price: 17.56 },
-    { max: 40, price: 20.7 }, { max: 45, price: 27.4 }, { max: 50, price: 32.9 }, { max: 60, price: 37.4 },
-    { max: 70, price: 42.1 }, { max: 80, price: 47.9 }, { max: 90, price: 52.8 }, { max: 100, price: 57.7 },
-    { max: 150, price: 64.6 }, { max: 200, price: 71.5 }, { max: 250, price: 78.5 }, { max: 300, price: 85.3 },
-    { max: 350, price: 92.1 }, { max: 400, price: 102.9 }, { max: 450, price: 112.8 }, { max: 500, price: 122.7 },
-    { max: 600, price: 137.3 }, { max: 700, price: 152.1 }, { max: 800, price: 167.5 }, { max: 900, price: 182.1 },
-    { max: 1000, price: 197.8 }, { max: 1500, price: 267.6 }, { max: 2000, price: 337.2 },
-    { max: 2500, price: 407.2 }, { max: 3000, price: 477.4 },
-  ],
-  3: [
-    { max: 2, price: 8.61 }, { max: 5, price: 10.33 }, { max: 10, price: 12.05 }, { max: 15, price: 14.56 },
-    { max: 20, price: 17.2 }, { max: 25, price: 18.93 }, { max: 30, price: 20.65 }, { max: 35, price: 25.15 },
-    { max: 40, price: 29.13 }, { max: 45, price: 35.8 }, { max: 50, price: 40.1 }, { max: 60, price: 45.2 },
-    { max: 70, price: 50.1 }, { max: 80, price: 55.2 }, { max: 90, price: 60.2 }, { max: 100, price: 65.4 },
-    { max: 150, price: 80.4 }, { max: 200, price: 95.4 }, { max: 250, price: 110.1 }, { max: 300, price: 125.6 },
-    { max: 350, price: 140.7 }, { max: 400, price: 155.9 }, { max: 450, price: 170.1 }, { max: 500, price: 185.6 },
-    { max: 600, price: 225.8 }, { max: 700, price: 265.6 }, { max: 800, price: 305.5 }, { max: 900, price: 345.7 },
-    { max: 1000, price: 385.9 }, { max: 1500, price: 465.7 }, { max: 2000, price: 545.4 },
-    { max: 2500, price: 625.2 }, { max: 3000, price: 705.1 },
-  ],
-};
-
-const INTIME_SEASONAL_SURCHARGE = 0.15;
-const INTIME_DECLARED_VALUE_RATE = 0.006;
-const INTIME_DECLARED_VALUE_THRESHOLD = 130;
-const INTIME_DECLARED_VALUE_MAX = 2000;
-const INTIME_SMS_FEE = 0.12;
-const INTIME_PICKUP_ATTEMPT_FEE = 5;
-const INTIME_OTHER_PROVIDER_FEE = 8;
-const INTIME_DATA_CORRECTION_FEE = 2;
-const INTIME_PROOF_OF_DELIVERY_FEE = 5;
-
-const inTimeSeasonalSurchargeActive = (pricingDate: string) => {
-  const monthDay = pricingDate.slice(5);
-  return monthDay >= "11-01" && monthDay <= "12-31";
-};
-
-
 const ISLAND_POSTALS = new Set([
   "20221", "20222", "20223", "20224", "20225", "20226", "20289", "20290",
   "20260", "20263", "20264", "20270", "20271", "20272", "20273", "20274", "20275",
@@ -446,16 +380,12 @@ const OVERSEAS_REMOTE_POSTALS = new Set([
   "20231", "20232", "20233", "20234", "20235", "20236",
 ]);
 
-const INTIME_POSTAL_ZONES = INTIME_ZONE_BY_POSTAL as Record<string, 0 | Zone>;
-const INTIME_PLACE_ZONES = INTIME_ZONE_BY_PLACE as Record<string, Record<string, 0 | Zone>>;
 const OVERSEAS_POSTAL_CARGO = OVERSEAS_CARGO_BY_POSTAL as Record<string, 0 | 1 | 2>;
 const OVERSEAS_PLACE_CARGO = OVERSEAS_CARGO_BY_PLACE as Record<string, Record<string, 0 | 1 | 2>>;
 const PLACE_OPTIONS = PLACE_OPTIONS_BY_POSTAL as Record<string, readonly string[]>;
 
 const round2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const totalWeight = (items: NumericPackageItem[]) => items.reduce((sum, item) => sum + item.weight, 0);
-const totalVolume = (items: NumericPackageItem[]) => items.reduce((sum, item) => sum + item.length * item.width * item.height, 0);
-const volumeWeightInTime = (items: NumericPackageItem[]) => totalVolume(items) / 5000;
 const tierPrice = (table: readonly Tier[], value: number) => table.find((tier) => value <= tier.max)?.price ?? null;
 
 const normalizePlace = (value: string) => value
@@ -571,15 +501,7 @@ const optimizeOrderedGroups = (
   return groups;
 };
 
-export const getPlaceOptions = (postalCode: string) => PLACE_OPTIONS[postalCode] ?? [];
-
-export const resolveInTimeZone = (postalCode: string, destinationPlace: string): Zone | null => {
-  const postalZone = INTIME_POSTAL_ZONES[postalCode];
-  if ([1, 2, 3].includes(postalZone)) return postalZone as Zone;
-  if (postalZone !== 0 || !destinationPlace) return null;
-  const placeZone = INTIME_PLACE_ZONES[postalCode]?.[normalizePlace(destinationPlace)];
-  return [1, 2, 3].includes(placeZone) ? placeZone as Zone : null;
-};
+export const getPlaceOptions = (postalCode: string) => OVERSEAS_POSTAL_CARGO[postalCode] === 2 ? PLACE_OPTIONS[postalCode] ?? [] : [];
 
 const resolveOverseasCargo = (postalCode: string, destinationPlace: string): 0 | 1 | 2 | undefined => {
   const postalStatus = OVERSEAS_POSTAL_CARGO[postalCode];
@@ -1132,104 +1054,6 @@ export const calcOverseasMulti = (input: PricingInput): PriceResult => {
     details,
     serviceType,
     status: remote || input.cod || Object.values(input.additionalServices).some(Boolean) ? "surcharge" : "ok",
-  };
-};
-
-export const calcInTime = (input: PricingInput): PriceResult => {
-  const id = "intime";
-  const serviceType: ServiceType = "MBE Economy";
-  const zone = resolveInTimeZone(input.postalCode, input.destinationPlace);
-  if (!zone) return unavailable(id, "InTime", "InTime", serviceType, "InTime zona nije jednoznačna; odaberi točno mjesto ili provjeri odredište.", "manual");
-
-  if (input.inTimeOptions.returnToSender) {
-    return unavailable(id, "InTime", "InTime", serviceType, "Povrat pošiljatelju se prema ugovoru obračunava prema cjeniku; konačan iznos treba ručno potvrditi.", "manual");
-  }
-  if (input.inTimeOptions.declaredValue > INTIME_DECLARED_VALUE_MAX) {
-    return unavailable(id, "InTime", "InTime", serviceType, "InTime naknada za iskazanu vrijednost ugovorena je najviše do 2.000,00 €.", "manual");
-  }
-
-  const actual = totalWeight(input.packages);
-  const volumetric = volumeWeightInTime(input.packages);
-  const chargeable = Math.max(actual, volumetric);
-  const tariffWeight = Math.min(chargeable, 3000);
-  const base = tierPrice(INTIME[zone], tariffWeight);
-  if (base === null) return unavailable(id, "InTime", "InTime", serviceType, "Nema tarife za obračunsku masu.");
-
-  const extraHundreds = chargeable > 3000 ? Math.ceil((chargeable - 3000) / 100) : 0;
-  const weightSurcharge = extraHundreds * base * 0.10;
-  const fuel = base * FUEL_CONFIG.intime.rate;
-  const seasonal = inTimeSeasonalSurchargeActive(input.pricingDate) ? base * INTIME_SEASONAL_SURCHARGE : 0;
-  const nonStandardFee = input.inTimeOptions.nonStandard ? base : 0;
-  const declaredValueFee = input.inTimeOptions.declaredValue > INTIME_DECLARED_VALUE_THRESHOLD
-    ? input.inTimeOptions.declaredValue * INTIME_DECLARED_VALUE_RATE
-    : 0;
-  const codFee = input.cod
-    ? input.codPaymentMethod === "card"
-      ? Math.max(2.20, input.codAmount * 0.022)
-      : Math.max(1, input.codAmount * 0.01)
-    : 0;
-  const smsFee = input.inTimeOptions.smsNotification ? INTIME_SMS_FEE : 0;
-  const pickupAttemptFee = input.inTimeOptions.pickupAttempt ? INTIME_PICKUP_ATTEMPT_FEE : 0;
-  const otherProviderFee = input.inTimeOptions.otherProvider ? INTIME_OTHER_PROVIDER_FEE : 0;
-  const dataCorrectionFee = input.inTimeOptions.dataCorrection ? INTIME_DATA_CORRECTION_FEE : 0;
-  const proofOfDeliveryFee = input.inTimeOptions.proofOfDelivery ? INTIME_PROOF_OF_DELIVERY_FEE : 0;
-
-  const details = [
-    `InTime zona ${zone}; obračunska masa ${chargeable.toFixed(2)} kg`,
-    `stvarna ${actual.toFixed(2)} kg / volumenska ${volumetric.toFixed(2)} kg (D × Š × V × 200 kg/m³)`,
-    `osnovna tarifa ${base.toFixed(2)} €`,
-    `gorivo ${(FUEL_CONFIG.intime.rate * 100).toFixed(0)}% = ${fuel.toFixed(2)} €`,
-  ];
-  if (weightSurcharge) details.push(`iznad 3.000 kg: ${extraHundreds} × 10% osnovne cijene = ${weightSurcharge.toFixed(2)} €`);
-  if (seasonal) details.push(`sezonski dodatak 15% (1.11.–31.12.) = ${seasonal.toFixed(2)} €`);
-  if (input.inTimeOptions.nonStandard) details.push(`nestandardna pošiljka / volumetrija nije primjenjiva: +100% osnovne cijene = ${nonStandardFee.toFixed(2)} €`);
-  if (declaredValueFee) details.push(`iskazana vrijednost ${input.inTimeOptions.declaredValue.toFixed(2)} € × 0,60% = ${declaredValueFee.toFixed(2)} €`);
-  if (input.cod) details.push(
-    input.codPaymentMethod === "card"
-      ? `COD kartica 2,20%, min 2,20 € = ${codFee.toFixed(2)} €`
-      : `COD gotovina 1%, min 1,00 € = ${codFee.toFixed(2)} €`
-  );
-  if (smsFee) details.push(`SMS status +${smsFee.toFixed(2)} €`);
-  if (pickupAttemptFee) details.push(`pokušaj preuzimanja +${pickupAttemptFee.toFixed(2)} €`);
-  if (otherProviderFee) details.push(`isporuka putem drugog pružatelja +${otherProviderFee.toFixed(2)} €`);
-  if (dataCorrectionFee) details.push(`naknadni ispravak podataka +${dataCorrectionFee.toFixed(2)} €`);
-  if (proofOfDeliveryFee) details.push(`potvrda o isporuci +${proofOfDeliveryFee.toFixed(2)} €`);
-
-  const beforeCommonAddOns = base + weightSurcharge + fuel + seasonal + nonStandardFee + declaredValueFee
-    + codFee + smsFee + pickupAttemptFee + otherProviderFee + dataCorrectionFee + proofOfDeliveryFee;
-  const optional = addOptionalServices(beforeCommonAddOns, input, {
-    documentReturn: 10,
-    addresseeOnly: 2.55,
-  }, details);
-  if (optional.unsupported) return unavailable(id, "InTime", "InTime", serviceType, `InTime: ${optional.unsupported} nema izravno primjenjivu ugovorenu cijenu.`, "manual");
-
-  const anyContractExtra = weightSurcharge > 0
-    || seasonal > 0
-    || input.inTimeOptions.nonStandard
-    || declaredValueFee > 0
-    || input.cod
-    || smsFee > 0
-    || pickupAttemptFee > 0
-    || otherProviderFee > 0
-    || dataCorrectionFee > 0
-    || proofOfDeliveryFee > 0
-    || Object.values(input.additionalServices).some(Boolean);
-
-  const warnings: string[] = [];
-  if (input.inTimeOptions.nonStandard) warnings.push("Ugovorna naknada +100% primjenjuje se kada obračun volumenske težine nije primjenjiv.");
-  if (input.inTimeOptions.declaredValue > 0 && input.inTimeOptions.declaredValue <= INTIME_DECLARED_VALUE_THRESHOLD) warnings.push("Naknada za iskazanu vrijednost počinje iznad 130,00 €.");
-  if (proofOfDeliveryFee) warnings.push("Potvrda o isporuci dostavlja se isključivo elektronički putem e-pošte.");
-
-  return {
-    id,
-    name: "InTime",
-    carrier: "InTime",
-    price: round2(optional.amount),
-    possible: true,
-    details,
-    serviceType,
-    status: anyContractExtra ? "surcharge" : "ok",
-    warning: warnings.length ? warnings.join(" ") : undefined,
   };
 };
 
@@ -1823,7 +1647,6 @@ export const calculatePrices = (input: PricingInput): PricingResults => {
     calcDPD(input),
     calcHPParcel(input),
     ...(input.packages.length === 1 ? [calcOverseasSingle(input)] : [calcOverseasMulti(input)]),
-    calcInTime(input),
     calcLagermax(input),
     calcSchenkerPackages(input),
     calcSchenkerPallet(input),
@@ -1840,7 +1663,6 @@ export const calculatePrices = (input: PricingInput): PricingResults => {
 
 export const shipmentMetrics = (packages: NumericPackageItem[]) => ({
   actualWeight: round2(totalWeight(packages)),
-  inTimeVolumetricWeight: round2(volumeWeightInTime(packages)),
 });
 
 export const destinationIsIsland = isAnyIsland;
